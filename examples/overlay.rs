@@ -5,6 +5,8 @@
 mod glide;
 #[path = "../src/shape.rs"]
 mod shape;
+#[path = "../src/click.rs"]
+mod click;
 #[path = "../src/hide.rs"]
 mod hide;
 
@@ -58,7 +60,7 @@ impl App {
         let dt = (now - self.last).as_secs_f64();
         self.last = now;
         let (x, y) = mouse().unwrap_or((self.glide.x.x, self.glide.y.x));
-        let input = Input { x, y, clicked: false, held: false, shape: ARROW, scale: 1.0, calm: false, size: 1.0, dark: false };
+        let input = Input { x, y, clicked: click::clicked(), held: click::held(), shape: ARROW, scale: 1.0, calm: false, size: 1.0, dark: false };
         self.glide.step(&input, &feel(1, GLASS, true, 1.0), dt);
 
         // draw the cursor into a small picture
@@ -166,6 +168,7 @@ fn main() {
         last: Instant::now(),
         exit: false,
     };
+    click::start();
     hide::start();
     while !app.exit {
         queue.blocking_dispatch(&mut app).unwrap();

@@ -13,6 +13,7 @@ fn set(invisible: bool) {
 
 pub fn restore() {
     set(false);
+    crate::click::stop();
 }
 
 pub fn start() {
