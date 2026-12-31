@@ -1,13 +1,13 @@
 //! A see-through, click-through layer that draws the gliding glass cursor (Hyprland).
 #![allow(dead_code)]
 
-#[path = "../src/glide.rs"]
+#[path = "glide.rs"]
 mod glide;
-#[path = "../src/shape.rs"]
+#[path = "shape.rs"]
 mod shape;
-#[path = "../src/click.rs"]
+#[path = "click.rs"]
 mod click;
-#[path = "../src/hide.rs"]
+#[path = "hide.rs"]
 mod hide;
 
 use glide::{Glide, Input, feel};

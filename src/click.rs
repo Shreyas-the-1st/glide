@@ -21,8 +21,8 @@ pub fn start() {
         register(SIGUSR2, || HELD.store(false, SeqCst)).expect("signal");
     }
     // non_consuming: the click still reaches the window underneath
-    hypr(r#"hl.bind("mouse:272", hl.dsp.exec_cmd("pkill -USR1 -x overlay"), { non_consuming = true })"#);
-    hypr(r#"hl.bind("mouse:272", hl.dsp.exec_cmd("pkill -USR2 -x overlay"), { non_consuming = true, release = true })"#);
+    hypr(r#"hl.bind("mouse:272", hl.dsp.exec_cmd("pkill -USR1 -x glide"), { non_consuming = true })"#);
+    hypr(r#"hl.bind("mouse:272", hl.dsp.exec_cmd("pkill -USR2 -x glide"), { non_consuming = true, release = true })"#);
 }
 
 pub fn stop() {
