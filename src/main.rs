@@ -5,13 +5,15 @@
 mod glide;
 #[path = "shape.rs"]
 mod shape;
+#[path = "hover.rs"]
+mod hover;
 #[path = "click.rs"]
 mod click;
 #[path = "hide.rs"]
 mod hide;
 
 use glide::{Glide, Input, feel};
-use shape::{ARROW, Artist, GLASS, Look, ORIGIN, SIZE};
+use shape::{Artist, GLASS, Look, ORIGIN, SIZE};
 use smithay_client_toolkit::{
     compositor::{CompositorHandler, CompositorState, Region},
     delegate_compositor, delegate_layer, delegate_output, delegate_registry, delegate_shm,
@@ -60,7 +62,7 @@ impl App {
         let dt = (now - self.last).as_secs_f64();
         self.last = now;
         let (x, y) = mouse().unwrap_or((self.glide.x.x, self.glide.y.x));
-        let input = Input { x, y, clicked: click::clicked(), held: click::held(), shape: ARROW, scale: 1.0, calm: false, size: 1.0, dark: false };
+        let input = Input { x, y, clicked: click::clicked(), held: click::held(), shape: hover::current(), scale: 1.0, calm: false, size: 1.0, dark: false };
         self.glide.step(&input, &feel(1, GLASS, true, 1.0), dt);
 
         // draw the cursor into a small picture
@@ -168,6 +170,7 @@ fn main() {
         last: Instant::now(),
         exit: false,
     };
+    hover::start();
     click::start();
     hide::start();
     while !app.exit {
