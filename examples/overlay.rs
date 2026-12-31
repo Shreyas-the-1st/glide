@@ -5,6 +5,8 @@
 mod glide;
 #[path = "../src/shape.rs"]
 mod shape;
+#[path = "../src/hide.rs"]
+mod hide;
 
 use glide::{Glide, Input, feel};
 use shape::{ARROW, Artist, GLASS, Look, ORIGIN, SIZE};
@@ -164,7 +166,9 @@ fn main() {
         last: Instant::now(),
         exit: false,
     };
+    hide::start();
     while !app.exit {
         queue.blocking_dispatch(&mut app).unwrap();
     }
+    hide::restore();
 }

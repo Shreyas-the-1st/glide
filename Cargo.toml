@@ -20,5 +20,6 @@ panic = "abort" # the guard process restores the cursor if we die
 strip = true
 
 [dev-dependencies]
+ctrlc = { version = "3.5.4", features = ["termination"] }
 smithay-client-toolkit = { version = "0.19", default-features = false }
 wayland-client = "0.31"
