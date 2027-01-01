@@ -5,6 +5,8 @@
 mod glide;
 #[path = "shape.rs"]
 mod shape;
+#[path = "extras.rs"]
+mod extras;
 #[path = "hover.rs"]
 mod hover;
 #[path = "click.rs"]
@@ -54,6 +56,7 @@ struct App {
     start: Instant,
     last: Instant,
     exit: bool,
+    extras: extras::Extras,
 }
 
 impl App {
@@ -62,7 +65,8 @@ impl App {
         let dt = (now - self.last).as_secs_f64();
         self.last = now;
         let (x, y) = mouse().unwrap_or((self.glide.x.x, self.glide.y.x));
-        let input = Input { x, y, clicked: click::clicked(), held: click::held(), shape: hover::current(), scale: 1.0, calm: false, size: 0.58, dark: false };
+        let size = self.extras.update((x, y), dt);
+        let input = Input { x, y, clicked: click::clicked(), held: click::held(), shape: hover::current(), scale: 1.0, calm: false, size, dark: false };
         self.glide.step(&input, &feel(1, GLASS, true, 1.0), dt);
 
         // draw the cursor into a small picture
@@ -71,6 +75,8 @@ impl App {
         let origin = ORIGIN * SHARP as f32;
         let look = Look { material: GLASS, scale: SHARP as f32, time: self.start.elapsed().as_secs_f32(), behind: None, corner: (0.0, 0.0) };
         self.artist.draw(&mut picture.as_mut(), &self.glide, (origin, origin), &look);
+
+        self.extras.finish(&mut picture, (self.glide.x.x, self.glide.y.x), origin, SHARP as f32);
 
         // hand the picture to Wayland (it wants blue and red swapped)
         let (buffer, canvas) = self.pool.create_buffer(side as i32, side as i32, side as i32 * 4, wl_shm::Format::Argb8888).expect("buffer");
@@ -139,6 +145,11 @@ delegate_layer!(App);
 delegate_registry!(App);
 
 fn main() {
+    // `glide bigger` and friends just pass the word on
+    if let Some(command) = env::args().nth(1) {
+        extras::send(&command);
+        return;
+    }
     let connection = Connection::connect_to_env().expect("no Wayland session");
     let (globals, mut queue) = registry_queue_init(&connection).unwrap();
     let qh = queue.handle();
@@ -169,10 +180,12 @@ fn main() {
         start: Instant::now(),
         last: Instant::now(),
         exit: false,
+        extras: extras::Extras::new(),
     };
     hover::start();
     click::start();
     hide::start();
+    extras::start();
     while !app.exit {
         queue.blocking_dispatch(&mut app).unwrap();
     }

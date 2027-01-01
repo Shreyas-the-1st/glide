@@ -1,7 +1,7 @@
 //! Hides Hyprland's own cursor while Glide runs, and brings it back afterwards.
 use std::process::{self, Command};
 
-fn set(invisible: bool) {
+pub fn set(invisible: bool) {
     let lua = format!("hl.config({{ cursor = {{ invisible = {invisible} }} }})");
     let done = Command::new("hyprctl").args(["eval", &lua]).output();
     // older configs do not understand `eval`, so fall back to `keyword`
@@ -14,6 +14,7 @@ fn set(invisible: bool) {
 pub fn restore() {
     set(false);
     crate::click::stop();
+    crate::extras::stop();
 }
 
 pub fn start() {
