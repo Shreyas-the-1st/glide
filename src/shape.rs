@@ -552,7 +552,7 @@ impl Artist {
                 // Clear glass has no colour of its own: a breath of white, shade near the edge, light on the rim.
                 // Bent glass shows its shape by itself and needs much less of it.
                 let k = if bent { 0.4 } else { 1.0 };
-                let white = |a: f32| rgba(255, 255, 255, a * k);
+                let white = |a: f32| rgba(24, 26, 34, (a + 0.4) * k);
                 let body = gradient(tl, br, &[(0.0, white(0.46)), (0.5, white(0.16)), (1.0, white(0.34))]);
                 out.fill_path(&path, &body, FillRule::Winding, id, None);
                 for w in [9.0, 7.0, 5.0, 3.0] {
